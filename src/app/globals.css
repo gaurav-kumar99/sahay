@@ -1,26 +1,110 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Light "dispatch log" theme. Remaps the colours the components already use. */
+@theme {
+  --color-slate-50: #14181f;
+  --color-slate-100: #1b2029;
+  --color-slate-200: #2a313c;
+  --color-slate-300: #3d4653;
+  --color-slate-400: #545d6b;
+  --color-slate-500: #656d7a;
+  --color-slate-600: #5b6472;
+  --color-slate-700: #4a5260;
+  --color-slate-800: #e7e5df;
+  --color-slate-900: #ffffff;
+  --color-slate-950: #f5f4f0;
+  --color-amber-950: #fff4d6;
+  --color-amber-900: #fff4d6;
+  --color-emerald-950: #e3f4ea;
+  --color-emerald-900: #e3f4ea;
+  --color-sky-950: #e2effa;
+  --color-sky-900: #e2effa;
+  --color-rose-950: #fde8ea;
+  --color-rose-900: #fde8ea;
+  --color-red-950: #fde7e4;
+  --color-red-900: #fde7e4;
+  --color-indigo-950: #e9e9fa;
+  --color-indigo-900: #e9e9fa;
+  --color-yellow-950: #fdf6cf;
+  --color-yellow-900: #fdf6cf;
+  --color-purple-950: #f1e8fa;
+  --color-purple-900: #f1e8fa;
+  --color-amber-100: #7a4300;
+  --color-amber-200: #7a4300;
+  --color-amber-300: #7a4300;
+  --color-amber-400: #7a4300;
+  --color-emerald-100: #11603a;
+  --color-emerald-200: #11603a;
+  --color-emerald-300: #11603a;
+  --color-emerald-400: #11603a;
+  --color-sky-100: #0b4f7d;
+  --color-sky-200: #0b4f7d;
+  --color-sky-300: #0b4f7d;
+  --color-sky-400: #0b4f7d;
+  --color-rose-100: #99182c;
+  --color-rose-200: #99182c;
+  --color-rose-300: #99182c;
+  --color-rose-400: #99182c;
+  --color-red-100: #9b1c12;
+  --color-red-200: #9b1c12;
+  --color-red-300: #9b1c12;
+  --color-red-400: #9b1c12;
+  --color-indigo-100: #34318a;
+  --color-indigo-200: #34318a;
+  --color-indigo-300: #34318a;
+  --color-indigo-400: #34318a;
+  --color-yellow-100: #6b5200;
+  --color-yellow-200: #6b5200;
+  --color-yellow-300: #6b5200;
+  --color-yellow-400: #6b5200;
+  --color-purple-100: #5b2387;
+  --color-purple-200: #5b2387;
+  --color-purple-300: #5b2387;
+  --color-purple-400: #5b2387;
+  --color-orange-100: #9a3c06;
+  --color-orange-200: #9a3c06;
+  --color-orange-300: #9a3c06;
+  --color-orange-400: #9a3c06;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "IBM Plex Sans", "Noto Sans", "Noto Sans Devanagari",
+    "Noto Sans Bengali", "Segoe UI", sans-serif;
+}
+
+/* Headings written as white must be dark on the light background */
+.text-white:not([class*="bg-"]),
+.text-white[class*="bg-slate-9"],
+.text-white[class*="bg-slate-800"] {
+  color: #14181f;
+}
+.hover\:text-white:hover:not([class*="bg-"]) {
+  color: #14181f;
+}
+
+/* Badges that need fixed contrast */
+.bg-amber-500.text-slate-950 { color: #1c1400; }
+.bg-slate-600 { color: #ffffff; }
+
+/* Softer borders and hover states */
+.border-slate-700 { border-color: #c9c6bd; }
+.border-slate-800 { border-color: #dedbd3; }
+.text-slate-100.hover\:bg-slate-700:hover { background-color: #d8d5cc; }
+
+/* Square tags instead of pills */
+span.rounded-full[class*="px-"] { border-radius: 3px; }
+
+/* Priority stripe on each queue card */
+li:has(span.bg-red-600) { border-left: 5px solid #dc2626; }
+li:has(span.bg-orange-600) { border-left: 5px solid #ea580c; }
+li:has(span.bg-amber-500) { border-left: 5px solid #f59e0b; }
+li:has(span.bg-slate-600) { border-left: 5px solid #5b6472; }
+
+:focus-visible {
+  outline: 2px solid #0b4f7d;
+  outline-offset: 2px;
 }
