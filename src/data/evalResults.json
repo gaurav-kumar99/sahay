@@ -1,0 +1,160 @@
+{
+  "fallback": {
+    "mode": "fallback",
+    "date": "2026-12-05T06:43:53.451Z",
+    "model": "keyword-fallback",
+    "promptVersion": "fallback.v1",
+    "sampleSize": 32,
+    "fieldAccuracy": {
+      "location": 0.6563,
+      "peopleCount": 0.75,
+      "injuries": 0.9688,
+      "resources": 0.9063
+    },
+    "urgencyAccuracy": 0.9063,
+    "criticalMissed": 1,
+    "hallucinationRateBeforeCheck": 0,
+    "hallucinationRateAfterCheck": 0,
+    "failedExamples": [
+      {
+        "id": "eval-03",
+        "message": "কালীঘাট মন্দিরের কাছে ৪ জন লোক আটকে আছে, নৌকা দরকার",
+        "expectedUrgency": "Critical",
+        "predictedUrgency": "Critical",
+        "mismatches": [
+          "location: got \"null\", expected \"কালীঘাট মন্দির\"",
+          "peopleCount: got null, expected 4"
+        ]
+      },
+      {
+        "id": "eval-06",
+        "message": "মালদা বাস স্ট্যান্ডের কাছে বন্যার জল, ১০ জন লোক আটকে আছে, খাবার ও জল দরকার",
+        "expectedUrgency": "Critical",
+        "predictedUrgency": "Critical",
+        "mismatches": [
+          "location: got \"null\", expected \"মালদা বাস স্ট্যান্ড\"",
+          "peopleCount: got null, expected 10",
+          "resources: got [food], expected [food, water]"
+        ]
+      },
+      {
+        "id": "eval-08",
+        "message": "Alipur hospital ke paas bijli chali gayi hai, generator chahiye",
+        "expectedUrgency": "Medium",
+        "predictedUrgency": "Medium",
+        "mismatches": [
+          "location: got \"hospital ke paas bijli chali gayi hai\", expected \"Alipur hospital\""
+        ]
+      },
+      {
+        "id": "eval-10",
+        "message": "रतनपुर गांव में बाढ़ का पानी घुस गया है, 8 लोग फंसे हैं, नाव भेजो",
+        "expectedUrgency": "Critical",
+        "predictedUrgency": "Critical",
+        "mismatches": [
+          "location: got \"null\", expected \"रतनपुर गांव\"",
+          "peopleCount: got null, expected 8"
+        ]
+      },
+      {
+        "id": "eval-11",
+        "message": "Koi chot nahi lagi, Ward 6 school me 15 log surakshit hain, bas khana chahiye",
+        "expectedUrgency": "High",
+        "predictedUrgency": "Medium",
+        "mismatches": [
+          "urgency: got Medium, expected High"
+        ]
+      },
+      {
+        "id": "eval-14",
+        "message": "বারাসাত স্টেশনের কাছে ১ জন আহত, রক্ত পড়ছে, অ্যাম্বুলেন্স পাঠান",
+        "expectedUrgency": "Critical",
+        "predictedUrgency": "High",
+        "mismatches": [
+          "location: got \"null\", expected \"বারাসাত স্টেশন\"",
+          "peopleCount: got null, expected 1",
+          "urgency: got High, expected Critical"
+        ]
+      },
+      {
+        "id": "eval-16",
+        "message": "2 elderly people stuck on 2nd floor near Park Circus, no drinking water",
+        "expectedUrgency": "Critical",
+        "predictedUrgency": "Critical",
+        "mismatches": [
+          "peopleCount: got null, expected 2"
+        ]
+      },
+      {
+        "id": "eval-17",
+        "message": "Mohanpur bridge ke paas road block hai, ped gira hai",
+        "expectedUrgency": "Medium",
+        "predictedUrgency": "Medium",
+        "mismatches": [
+          "location: got \"bridge ke paas road block hai\", expected \"Mohanpur bridge\""
+        ]
+      },
+      {
+        "id": "eval-19",
+        "message": "Siliguri ward 5 me paani ghar me ghus gaya, 5 log chhat pe hain",
+        "expectedUrgency": "High",
+        "predictedUrgency": "High",
+        "mismatches": [
+          "location: got \"ward 5 me paani ghar me ghus gaya\", expected \"Siliguri ward 5\""
+        ]
+      },
+      {
+        "id": "eval-20",
+        "message": "No injuries, everyone fine at Jadavpur hall, need blankets",
+        "expectedUrgency": "Medium",
+        "predictedUrgency": "Medium",
+        "mismatches": [
+          "resources: got [], expected [shelter]"
+        ]
+      },
+      {
+        "id": "eval-22",
+        "message": "দুর্গাপুর কলোনিতে আগুন লেগেছে, ২ জন ঘরের ভেতর আটকে আছে",
+        "expectedUrgency": "Critical",
+        "predictedUrgency": "Critical",
+        "mismatches": [
+          "location: got \"null\", expected \"দুর্গাপুর কলোনি\"",
+          "peopleCount: got null, expected 2"
+        ]
+      },
+      {
+        "id": "eval-24",
+        "message": "शांति नगर स्कूल के पास 4 बच्चे घायल हैं, डॉक्टर और दवाई भेजो",
+        "expectedUrgency": "High",
+        "predictedUrgency": "High",
+        "mismatches": [
+          "location: got \"null\", expected \"शांति नगर स्कूल\"",
+          "peopleCount: got null, expected 4"
+        ]
+      },
+      {
+        "id": "eval-27",
+        "message": "Kharagpur camp me 12 log ko khana aur pani chahiye, sab theek hain",
+        "expectedUrgency": "High",
+        "predictedUrgency": "Medium",
+        "mismatches": [
+          "location: got \"camp\", expected \"Kharagpur\"",
+          "resources: got [food], expected [food, water]",
+          "urgency: got Medium, expected High"
+        ]
+      },
+      {
+        "id": "eval-29",
+        "message": "হলদিয়া বন্দর এলাকায় ৪ জন আহত, অ্যাম্বুলেন্স ও ওষুধ দরকার",
+        "expectedUrgency": "High",
+        "predictedUrgency": "High",
+        "mismatches": [
+          "location: got \"null\", expected \"হলদিয়া বন্দর\"",
+          "peopleCount: got null, expected 4",
+          "injuries: got false, expected true"
+        ]
+      }
+    ]
+  },
+  "gemini": null
+}
