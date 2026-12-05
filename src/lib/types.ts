@@ -49,6 +49,35 @@ export type ExtractionResult = z.infer<typeof ExtractionSchema>;
 
 export type VerificationStatus = "pending" | "confirmed" | "edited" | "rejected";
 
+export interface SuggestedAction {
+  teamOrResource: string;
+  priorityOrder: number;
+  reason: string;
+  label: "Suggestion only";
+}
+
+export interface AuditResult {
+  needsHumanVerification: boolean;
+  reasons: string[];
+}
+
+export interface ConflictNote {
+  field: string;
+  values: string[];
+  summary: string;
+}
+
+export interface SourceReport {
+  id: string;
+  maskedMessage: string;
+  maskedPiiCount: number;
+  extraction: ExtractionResult;
+  nulledFields: string[];
+  source: "gemini" | "fallback";
+  promptVersion: string;
+  createdAt: string;
+}
+
 export interface TriageItem {
   id: string;
   maskedMessage: string;
@@ -62,6 +91,14 @@ export interface TriageItem {
   promptVersion: string;
   status: VerificationStatus;
   createdAt: string;
+  // Phase 2 fields
+  reports: SourceReport[];
+  conflicts: ConflictNote[];
+  possibleDuplicateIds: string[];
+  possibleDuplicateReason?: string;
+  suggestedPlan: SuggestedAction[];
+  audit: AuditResult;
+  operatorEdited?: boolean;
 }
 
 export interface TriageApiResponse {

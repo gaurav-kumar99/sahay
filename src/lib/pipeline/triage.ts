@@ -3,14 +3,15 @@ import { maskSensitiveInfo } from "@/lib/safety/mask";
 import { sanitizeControlChars } from "@/lib/safety/validate";
 import { extractWithGemini } from "./extractor";
 import { extractWithFallback } from "./fallback";
-import { prioritizeIncident, sortTriageQueue } from "./prioritizer";
-import { TriageApiResponse, TriageItem } from "@/lib/types";
+import { prioritizeIncident } from "./prioritizer";
+import { runPostExtractionPipeline } from "./postProcess";
+import { SourceReport, TriageApiResponse, TriageItem } from "@/lib/types";
 
 export async function triageMessages(rawMessages: string[]): Promise<TriageApiResponse> {
   let aiOffline = false;
   let offlineReason: string | undefined;
 
-  const items: TriageItem[] = await Promise.all(
+  const rawItems: TriageItem[] = await Promise.all(
     rawMessages.map(async (raw) => {
       const sanitized = sanitizeControlChars(raw).trim();
       const { maskedText, maskedCount } = maskSensitiveInfo(sanitized);
@@ -29,9 +30,22 @@ export async function triageMessages(rawMessages: string[]): Promise<TriageApiRe
       }
 
       const priorityDecision = prioritizeIncident(verified.extraction, maskedText);
+      const id = randomUUID();
+      const createdAt = new Date().toISOString();
+
+      const report: SourceReport = {
+        id,
+        maskedMessage: maskedText,
+        maskedPiiCount: maskedCount,
+        extraction: verified.extraction,
+        nulledFields: verified.nulledFields,
+        source,
+        promptVersion: verified.promptVersion,
+        createdAt,
+      };
 
       return {
-        id: randomUUID(),
+        id,
         maskedMessage: maskedText,
         maskedPiiCount: maskedCount,
         extraction: verified.extraction,
@@ -42,13 +56,18 @@ export async function triageMessages(rawMessages: string[]): Promise<TriageApiRe
         source,
         promptVersion: verified.promptVersion,
         status: "pending",
-        createdAt: new Date().toISOString(),
+        createdAt,
+        reports: [report],
+        conflicts: [],
+        possibleDuplicateIds: [],
+        suggestedPlan: [],
+        audit: { needsHumanVerification: false, reasons: [] },
       };
     })
   );
 
   return {
-    items: sortTriageQueue(items),
+    items: runPostExtractionPipeline(rawItems),
     aiOffline,
     offlineReason,
   };

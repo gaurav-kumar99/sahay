@@ -7,6 +7,7 @@ interface TriageQueueProps {
   items: TriageItem[];
   onConfirm: (id: string) => void;
   onReject: (id: string) => void;
+  onUnmerge: (id: string) => void;
   onEdit: (
     id: string,
     updates: {
@@ -33,14 +34,18 @@ const STATUS_BADGE: Record<VerificationStatus, string> = {
   rejected: "bg-rose-950/80 text-rose-300 border-rose-800",
 };
 
+type QueueFilter = "all" | "needs-verification" | VerificationStatus;
+
 export function TriageQueue({
   items,
   onConfirm,
   onReject,
+  onUnmerge,
   onEdit,
 }: TriageQueueProps) {
-  const [filter, setFilter] = useState<"all" | VerificationStatus>("all");
+  const [filter, setFilter] = useState<QueueFilter>("all");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [expandedReportsId, setExpandedReportsId] = useState<string | null>(null);
   const [draftPriority, setDraftPriority] = useState<UrgencyLevel>("High");
   const [draftLocation, setDraftLocation] = useState("");
   const [draftPeople, setDraftPeople] = useState("");
@@ -72,7 +77,11 @@ export function TriageQueue({
   };
 
   const filtered =
-    filter === "all" ? items : items.filter((item) => item.status === filter);
+    filter === "all"
+      ? items
+      : filter === "needs-verification"
+        ? items.filter((item) => item.audit.needsHumanVerification)
+        : items.filter((item) => item.status === filter);
 
   return (
     <section aria-label="Ranked action queue" className="space-y-4">
@@ -82,22 +91,29 @@ export function TriageQueue({
         </h2>
 
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter queue by status">
-          {(["all", "pending", "confirmed", "edited", "rejected"] as const).map(
-            (tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setFilter(tab)}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium capitalize border transition ${
-                  filter === tab
-                    ? "bg-sky-600 text-white border-sky-500"
-                    : "bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700"
-                }`}
-              >
-                {tab}
-              </button>
-            )
-          )}
+          {(
+            [
+              { key: "all", label: "all" },
+              { key: "needs-verification", label: "needs verification" },
+              { key: "pending", label: "pending" },
+              { key: "confirmed", label: "confirmed" },
+              { key: "edited", label: "edited" },
+              { key: "rejected", label: "rejected" },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setFilter(tab.key)}
+              className={`px-2.5 py-1 rounded-md text-xs font-medium capitalize border transition ${
+                filter === tab.key
+                  ? "bg-sky-600 text-white border-sky-500"
+                  : "bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -109,6 +125,8 @@ export function TriageQueue({
         <ul className="space-y-3">
           {filtered.map((item) => {
             const isEditing = editingId === item.id;
+            const isMerged = item.reports.length > 1;
+            const showAllReports = expandedReportsId === item.id;
 
             return (
               <li
@@ -116,7 +134,9 @@ export function TriageQueue({
                 className={`bg-slate-900 border rounded-xl p-4 space-y-3 transition ${
                   item.status === "rejected"
                     ? "border-slate-800 opacity-60"
-                    : "border-slate-800 hover:border-slate-700"
+                    : item.audit.needsHumanVerification
+                      ? "border-amber-700/80"
+                      : "border-slate-800 hover:border-slate-700"
                 }`}
               >
                 {/* Header badges */}
@@ -132,6 +152,24 @@ export function TriageQueue({
                     >
                       {item.status}
                     </span>
+                    {isMerged && (
+                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-950 text-indigo-200 border border-indigo-700">
+                        {item.reports.length} reports, 1 incident
+                      </span>
+                    )}
+                    {item.possibleDuplicateIds.length > 0 && (
+                      <span
+                        title={item.possibleDuplicateReason}
+                        className="px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-950 text-yellow-200 border border-yellow-700"
+                      >
+                        Possible duplicate
+                      </span>
+                    )}
+                    {item.audit.needsHumanVerification && (
+                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-950 text-amber-200 border border-amber-700">
+                        Needs human verification
+                      </span>
+                    )}
                     {item.lifeThreateningOverride && (
                       <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-950 text-red-200 border border-red-800">
                         Life-threat guardrail
@@ -151,10 +189,75 @@ export function TriageQueue({
                   )}
                 </div>
 
-                {/* Masked message */}
-                <p className="text-sm text-slate-100 bg-slate-950 border border-slate-800 rounded-lg p-3 whitespace-pre-wrap break-words">
-                  {item.maskedMessage}
-                </p>
+                {/* Auditor reasons */}
+                {item.audit.needsHumanVerification && (
+                  <div
+                    role="note"
+                    className="bg-amber-950/50 border border-amber-800 rounded-lg px-3 py-2 text-xs text-amber-100 space-y-1"
+                  >
+                    <p className="font-semibold text-amber-200">
+                      Auditor: Needs human verification
+                    </p>
+                    <ul className="list-disc list-inside space-y-0.5">
+                      {item.audit.reasons.map((r, idx) => (
+                        <li key={idx}>{r}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Conflicts & possible duplicate note */}
+                {item.conflicts.length > 0 && (
+                  <div className="bg-rose-950/40 border border-rose-800 rounded-lg px-3 py-2 text-xs text-rose-200">
+                    <span className="font-semibold">Conflict detected:</span>{" "}
+                    {item.conflicts.map((c) => c.summary).join(" · ")}
+                  </div>
+                )}
+
+                {item.possibleDuplicateReason && (
+                  <p className="text-xs text-yellow-200 bg-yellow-950/30 border border-yellow-800/70 rounded-lg px-3 py-1.5">
+                    {item.possibleDuplicateReason}
+                  </p>
+                )}
+
+                {/* Masked message(s) */}
+                <div className="space-y-2">
+                  <p className="text-sm text-slate-100 bg-slate-950 border border-slate-800 rounded-lg p-3 whitespace-pre-wrap break-words">
+                    {item.maskedMessage}
+                  </p>
+
+                  {isMerged && (
+                    <div className="space-y-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedReportsId(showAllReports ? null : item.id)
+                        }
+                        className="text-xs text-indigo-300 hover:text-indigo-200 underline underline-offset-2"
+                      >
+                        {showAllReports
+                          ? "Hide merged reports"
+                          : `View all ${item.reports.length} original reports`}
+                      </button>
+
+                      {showAllReports && (
+                        <ul className="space-y-1.5 pl-3 border-l-2 border-indigo-800">
+                          {item.reports.map((rep, idx) => (
+                            <li
+                              key={rep.id}
+                              className="text-xs text-slate-300 bg-slate-950/80 border border-slate-800 rounded p-2"
+                            >
+                              <span className="text-slate-500 mr-1.5">
+                                #{idx + 1}:
+                              </span>
+                              {rep.maskedMessage}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+                </div>
 
                 {/* Explainable reason (required on every card) */}
                 <p className="text-xs sm:text-sm text-amber-200 bg-amber-950/30 border border-amber-900/60 rounded-lg px-3 py-2">
@@ -169,7 +272,9 @@ export function TriageQueue({
                       <dd className="text-slate-100 mt-0.5">
                         {item.extraction.location ? (
                           <>
-                            <span className="font-semibold">{item.extraction.location.value}</span>
+                            <span className="font-semibold">
+                              {item.extraction.location.value}
+                            </span>
                             <span className="block text-slate-400 italic mt-0.5">
                               &ldquo;{item.extraction.location.quote}&rdquo;
                             </span>
@@ -185,7 +290,9 @@ export function TriageQueue({
                       <dd className="text-slate-100 mt-0.5">
                         {item.extraction.peopleCount ? (
                           <>
-                            <span className="font-semibold">{item.extraction.peopleCount.value}</span>
+                            <span className="font-semibold">
+                              {item.extraction.peopleCount.value}
+                            </span>
                             <span className="block text-slate-400 italic mt-0.5">
                               &ldquo;{item.extraction.peopleCount.quote}&rdquo;
                             </span>
@@ -201,7 +308,9 @@ export function TriageQueue({
                       <dd className="text-slate-100 mt-0.5">
                         {item.extraction.injuries ? (
                           <>
-                            <span className="font-semibold">{item.extraction.injuries.value}</span>
+                            <span className="font-semibold">
+                              {item.extraction.injuries.value}
+                            </span>
                             <span className="block text-slate-400 italic mt-0.5">
                               &ldquo;{item.extraction.injuries.quote}&rdquo;
                             </span>
@@ -289,10 +398,28 @@ export function TriageQueue({
                   </div>
                 )}
 
-                {item.nulledFields.length > 0 && (
-                  <p className="text-xs text-slate-400">
-                    Quote check nulled unverified fields: {item.nulledFields.join(", ")}
-                  </p>
+                {/* Planner: Suggestion only (never dispatches) */}
+                {item.suggestedPlan.length > 0 && (
+                  <div className="bg-slate-950/80 border border-slate-800 rounded-lg p-3 space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-sky-300">
+                        Suggested Teams &amp; Resources
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 text-[11px]">
+                        Suggestion only · No dispatch
+                      </span>
+                    </div>
+                    <ol className="space-y-1">
+                      {item.suggestedPlan.map((step) => (
+                        <li key={step.priorityOrder} className="text-slate-200">
+                          <span className="font-semibold text-sky-200">
+                            {step.priorityOrder}. {step.teamOrResource}
+                          </span>{" "}
+                          <span className="text-slate-400">— {step.reason}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
                 )}
 
                 {/* Operator verification actions */}
@@ -320,6 +447,15 @@ export function TriageQueue({
                       >
                         Reject
                       </button>
+                      {isMerged && (
+                        <button
+                          type="button"
+                          onClick={() => onUnmerge(item.id)}
+                          className="px-3 py-1.5 rounded-lg bg-indigo-800 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer"
+                        >
+                          Unmerge
+                        </button>
+                      )}
                     </>
                   ) : (
                     <>

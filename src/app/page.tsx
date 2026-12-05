@@ -6,24 +6,10 @@ import { AiOfflineBanner } from "@/components/AiOfflineBanner";
 import { MessageInput } from "@/components/MessageInput";
 import { TriageQueue } from "@/components/TriageQueue";
 import { TriageApiResponse, TriageItem, UrgencyLevel } from "@/lib/types";
-
-const URGENCY_RANK: Record<UrgencyLevel, number> = {
-  Critical: 4,
-  High: 3,
-  Medium: 2,
-  Low: 1,
-};
-
-function sortItems(items: TriageItem[]): TriageItem[] {
-  return [...items].sort((a, b) => {
-    const rankDiff = URGENCY_RANK[b.priority] - URGENCY_RANK[a.priority];
-    if (rankDiff !== 0) return rankDiff;
-    const peopleA = a.extraction.peopleCount?.value ?? 0;
-    const peopleB = b.extraction.peopleCount?.value ?? 0;
-    if (peopleB !== peopleA) return peopleB - peopleA;
-    return b.extraction.confidence - a.extraction.confidence;
-  });
-}
+import {
+  runPostExtractionPipeline,
+  unmergeInQueue,
+} from "@/lib/pipeline/postProcess";
 
 export default function HomePage() {
   const [items, setItems] = useState<TriageItem[]>([]);
@@ -51,7 +37,8 @@ export default function HomePage() {
       const payload = data as TriageApiResponse;
       setAiOffline(payload.aiOffline);
       setOfflineReason(payload.offlineReason);
-      setItems((prev) => sortItems([...payload.items, ...prev]));
+      // Merge new items with existing queue while preserving operator edits
+      setItems((prev) => runPostExtractionPipeline([...prev, ...payload.items]));
     } catch {
       setApiError("Network error while contacting triage server.");
     } finally {
@@ -61,14 +48,26 @@ export default function HomePage() {
 
   const handleConfirm = (id: string) => {
     setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status: "confirmed" } : item))
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, status: "confirmed", operatorEdited: true }
+          : item
+      )
     );
   };
 
   const handleReject = (id: string) => {
     setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status: "rejected" } : item))
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, status: "rejected", operatorEdited: true }
+          : item
+      )
     );
+  };
+
+  const handleUnmerge = (id: string) => {
+    setItems((prev) => unmergeInQueue(prev, id));
   };
 
   const handleEdit = (
@@ -81,51 +80,55 @@ export default function HomePage() {
       resources: string[];
     }
   ) => {
-    setItems((prev) =>
-      sortItems(
-        prev.map((item) => {
-          if (item.id !== id) return item;
-          return {
-            ...item,
-            priority: updates.priority,
-            priorityReason: `Operator edited (${item.priority} → ${updates.priority}).`,
-            status: "edited",
-            extraction: {
-              ...item.extraction,
-              location: updates.location
+    setItems((prev) => {
+      const updated = prev.map((item) => {
+        if (item.id !== id) return item;
+        return {
+          ...item,
+          priority: updates.priority,
+          priorityReason: `Operator edited (${item.priority} → ${updates.priority}).`,
+          status: "edited" as const,
+          operatorEdited: true,
+          extraction: {
+            ...item.extraction,
+            location: updates.location
+              ? {
+                  value: updates.location,
+                  quote: item.extraction.location?.quote ?? "operator-edited",
+                }
+              : null,
+            peopleCount: updates.peopleCount
+              ? {
+                  value: updates.peopleCount,
+                  quote: item.extraction.peopleCount?.quote ?? "operator-edited",
+                }
+              : null,
+            injuries: updates.injuries
+              ? {
+                  value: updates.injuries,
+                  quote: item.extraction.injuries?.quote ?? "operator-edited",
+                }
+              : null,
+            resources:
+              updates.resources.length > 0
                 ? {
-                    value: updates.location,
-                    quote: item.extraction.location?.quote ?? "operator-edited",
+                    value: updates.resources,
+                    quote: item.extraction.resources?.quote ?? "operator-edited",
                   }
                 : null,
-              peopleCount: updates.peopleCount
-                ? {
-                    value: updates.peopleCount,
-                    quote: item.extraction.peopleCount?.quote ?? "operator-edited",
-                  }
-                : null,
-              injuries: updates.injuries
-                ? {
-                    value: updates.injuries,
-                    quote: item.extraction.injuries?.quote ?? "operator-edited",
-                  }
-                : null,
-              resources:
-                updates.resources.length > 0
-                  ? {
-                      value: updates.resources,
-                      quote: item.extraction.resources?.quote ?? "operator-edited",
-                    }
-                  : null,
-            },
-          };
-        })
-      )
-    );
+          },
+        };
+      });
+      return runPostExtractionPipeline(updated);
+    });
   };
 
-  const criticalCount = items.filter((i) => i.priority === "Critical" && i.status !== "rejected").length;
-  const pendingCount = items.filter((i) => i.status === "pending").length;
+  const criticalCount = items.filter(
+    (i) => i.priority === "Critical" && i.status !== "rejected"
+  ).length;
+  const needsVerificationCount = items.filter(
+    (i) => i.audit.needsHumanVerification && i.status === "pending"
+  ).length;
   const verifiedCount = items.filter(
     (i) => i.status === "confirmed" || i.status === "edited"
   ).length;
@@ -145,14 +148,16 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 text-xs">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
             <div className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5">
               <span className="text-slate-400">Critical:</span>{" "}
               <span className="font-bold text-red-400">{criticalCount}</span>
             </div>
             <div className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5">
-              <span className="text-slate-400">Pending:</span>{" "}
-              <span className="font-bold text-amber-300">{pendingCount}</span>
+              <span className="text-slate-400">Audit Flagged:</span>{" "}
+              <span className="font-bold text-amber-300">
+                {needsVerificationCount}
+              </span>
             </div>
             <div className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5">
               <span className="text-slate-400">Verified:</span>{" "}
@@ -180,6 +185,7 @@ export default function HomePage() {
           items={items}
           onConfirm={handleConfirm}
           onReject={handleReject}
+          onUnmerge={handleUnmerge}
           onEdit={handleEdit}
         />
       </main>

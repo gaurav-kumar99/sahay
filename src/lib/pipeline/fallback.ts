@@ -92,9 +92,10 @@ export function extractWithFallback(maskedMessage: string): {
 } {
   const language = detectLanguageFallback(maskedMessage);
 
-  // Location extraction with exact quote
+  // Location extraction with exact quote (prefer specific landmarks/prepositions; avoid "in flood")
   const locationQuote = findFirstMatch(maskedMessage, [
-    /\b(?:near|at|in|from|ward|sector|block|village|gram|bridge|school|hospital|station)\s+[A-Za-z0-9\u0900-\u09FF][A-Za-z0-9\u0900-\u09FF\s,-]{1,35}/i,
+    /\b(?:near|at|ward|sector|sec|block|village|gram|bridge|school|hospital|station)\s+[A-Za-z0-9\u0900-\u09FF][A-Za-z0-9\u0900-\u09FF\s-]{1,35}/i,
+    /\b(?:in|from)\s+(?!flood\b|water\b|danger\b|pain\b|trouble\b)[A-Za-z0-9\u0900-\u09FF][A-Za-z0-9\u0900-\u09FF\s-]{1,35}/i,
     /[A-Za-z0-9\u0900-\u09FF]{2,25}\s+(?:ke\s+paas|mein|me|kache|para|ghat|bazar|nagar|ganj|pur)\b/i,
   ]);
 

@@ -49,6 +49,11 @@ describe("prioritizeIncident", () => {
       promptVersion: "fallback.v1",
       status: "pending",
       createdAt: new Date().toISOString(),
+      reports: [],
+      conflicts: [],
+      possibleDuplicateIds: [],
+      suggestedPlan: [],
+      audit: { needsHumanVerification: false, reasons: [] },
     });
 
     const sorted = sortTriageQueue([
