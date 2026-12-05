@@ -14,6 +14,7 @@ export const TriageRequestSchema = z.object({
     )
     .min(1, "Provide at least one message.")
     .max(MAX_BULK_MESSAGES, `At most ${MAX_BULK_MESSAGES} messages per request.`),
+  forceFallback: z.boolean().optional(),
 });
 
 /**

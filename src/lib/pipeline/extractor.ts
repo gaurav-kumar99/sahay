@@ -8,6 +8,7 @@ import {
 
 export interface VerifiedExtraction {
   extraction: ExtractionResult;
+  rawExtraction?: ExtractionResult;
   nulledFields: string[];
   promptVersion: string;
 }
@@ -265,6 +266,7 @@ export async function extractWithGemini(
     const { extraction, nulledFields } = verifyQuotes(parsed.data, maskedMessage);
     return {
       extraction,
+      rawExtraction: parsed.data,
       nulledFields,
       promptVersion: PROMPT_VERSION,
     };

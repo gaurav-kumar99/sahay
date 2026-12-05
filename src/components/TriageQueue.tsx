@@ -152,6 +152,11 @@ export function TriageQueue({
                     >
                       {item.status}
                     </span>
+                    {item.isSimulated && (
+                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-purple-950 text-purple-200 border border-purple-700">
+                        Simulated
+                      </span>
+                    )}
                     {isMerged && (
                       <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-950 text-indigo-200 border border-indigo-700">
                         {item.reports.length} reports, 1 incident
@@ -447,7 +452,12 @@ export function TriageQueue({
                       >
                         Reject
                       </button>
-                      {isMerged && (
+                      {item.isSimulated && (
+                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-purple-950 text-purple-200 border border-purple-700">
+                        Simulated
+                      </span>
+                    )}
+                    {isMerged && (
                         <button
                           type="button"
                           onClick={() => onUnmerge(item.id)}

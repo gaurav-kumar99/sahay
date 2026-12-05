@@ -1,5 +1,5 @@
 import { ExtractionResult, Language } from "@/lib/types";
-import { verifyQuotes } from "./extractor";
+import { VerifiedExtraction, verifyQuotes } from "./extractor";
 
 const HINDI_ROMAN_TOKENS = [
   "bhai",
@@ -186,11 +186,7 @@ const RESOURCE_KEYWORDS: Array<{ label: string; pattern: RegExp }> = [
  * Deterministic keyword-based fallback extractor when Gemini is unavailable
  * or returns invalid output. Every non-null field includes an exact quote.
  */
-export function extractWithFallback(maskedMessage: string): {
-  extraction: ExtractionResult;
-  nulledFields: string[];
-  promptVersion: string;
-} {
+export function extractWithFallback(maskedMessage: string): VerifiedExtraction {
   const language = detectLanguageFallback(maskedMessage);
   const location = extractLocationFallback(maskedMessage);
 

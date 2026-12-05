@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
 import { AiOfflineBanner } from "@/components/AiOfflineBanner";
+import { DashboardStats } from "@/components/DashboardStats";
 import { MessageInput } from "@/components/MessageInput";
+import { SimulateNightPanel } from "@/components/SimulateNightPanel";
+import { TrustPanel } from "@/components/TrustPanel";
 import { TriageQueue } from "@/components/TriageQueue";
 import { TriageApiResponse, TriageItem, UrgencyLevel } from "@/lib/types";
 import {
@@ -37,7 +40,6 @@ export default function HomePage() {
       const payload = data as TriageApiResponse;
       setAiOffline(payload.aiOffline);
       setOfflineReason(payload.offlineReason);
-      // Merge new items with existing queue while preserving operator edits
       setItems((prev) => runPostExtractionPipeline([...prev, ...payload.items]));
     } catch {
       setApiError("Network error while contacting triage server.");
@@ -45,6 +47,21 @@ export default function HomePage() {
       setIsLoading(false);
     }
   };
+
+  const handleBatchTriaged = useCallback(
+    (batchItems: TriageItem[], offline: boolean, reason?: string) => {
+      setAiOffline(offline);
+      setOfflineReason(reason);
+      setItems((prev) => runPostExtractionPipeline([...prev, ...batchItems]));
+    },
+    []
+  );
+
+  const handleResetSimulated = useCallback(() => {
+    setItems((prev) =>
+      runPostExtractionPipeline(prev.filter((item) => !item.isSimulated))
+    );
+  }, []);
 
   const handleConfirm = (id: string) => {
     setItems((prev) =>
@@ -123,16 +140,6 @@ export default function HomePage() {
     });
   };
 
-  const criticalCount = items.filter(
-    (i) => i.priority === "Critical" && i.status !== "rejected"
-  ).length;
-  const needsVerificationCount = items.filter(
-    (i) => i.audit.needsHumanVerification && i.status === "pending"
-  ).length;
-  const verifiedCount = items.filter(
-    (i) => i.status === "confirmed" || i.status === "edited"
-  ).length;
-
   return (
     <div className="min-h-screen flex flex-col">
       <DisclaimerBanner />
@@ -146,23 +153,6 @@ export default function HomePage() {
             <p className="text-xs sm:text-sm text-slate-400">
               Hindi, Bengali &amp; English disaster message triage — human-verified action queue
             </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <div className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5">
-              <span className="text-slate-400">Critical:</span>{" "}
-              <span className="font-bold text-red-400">{criticalCount}</span>
-            </div>
-            <div className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5">
-              <span className="text-slate-400">Audit Flagged:</span>{" "}
-              <span className="font-bold text-amber-300">
-                {needsVerificationCount}
-              </span>
-            </div>
-            <div className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5">
-              <span className="text-slate-400">Verified:</span>{" "}
-              <span className="font-bold text-emerald-400">{verifiedCount}</span>
-            </div>
           </div>
         </div>
       </header>
@@ -179,7 +169,14 @@ export default function HomePage() {
           </div>
         )}
 
+        <DashboardStats items={items} />
+
         <MessageInput onSubmitMessages={handleSubmitMessages} isLoading={isLoading} />
+
+        <SimulateNightPanel
+          onBatchTriaged={handleBatchTriaged}
+          onResetSimulated={handleResetSimulated}
+        />
 
         <TriageQueue
           items={items}
@@ -188,6 +185,8 @@ export default function HomePage() {
           onUnmerge={handleUnmerge}
           onEdit={handleEdit}
         />
+
+        <TrustPanel />
       </main>
     </div>
   );

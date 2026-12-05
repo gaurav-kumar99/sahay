@@ -7,9 +7,14 @@ import { prioritizeIncident } from "./prioritizer";
 import { runPostExtractionPipeline } from "./postProcess";
 import { SourceReport, TriageApiResponse, TriageItem } from "@/lib/types";
 
-export async function triageMessages(rawMessages: string[]): Promise<TriageApiResponse> {
-  let aiOffline = false;
-  let offlineReason: string | undefined;
+export async function triageMessages(
+  rawMessages: string[],
+  options?: { forceFallback?: boolean }
+): Promise<TriageApiResponse> {
+  let aiOffline = Boolean(options?.forceFallback);
+  let offlineReason: string | undefined = options?.forceFallback
+    ? "Fallback mode active (rate-limit backoff)."
+    : undefined;
 
   const rawItems: TriageItem[] = await Promise.all(
     rawMessages.map(async (raw) => {
@@ -19,14 +24,19 @@ export async function triageMessages(rawMessages: string[]): Promise<TriageApiRe
       let source: "gemini" | "fallback" = "gemini";
       let verified;
 
-      try {
-        verified = await extractWithGemini(maskedText);
-      } catch (err) {
+      if (options?.forceFallback) {
         source = "fallback";
-        aiOffline = true;
-        offlineReason =
-          err instanceof Error ? err.message : "Gemini service unavailable.";
         verified = extractWithFallback(maskedText);
+      } else {
+        try {
+          verified = await extractWithGemini(maskedText);
+        } catch (err) {
+          source = "fallback";
+          aiOffline = true;
+          offlineReason =
+            err instanceof Error ? err.message : "Gemini service unavailable.";
+          verified = extractWithFallback(maskedText);
+        }
       }
 
       const priorityDecision = prioritizeIncident(verified.extraction, maskedText);

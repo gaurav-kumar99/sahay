@@ -99,10 +99,56 @@ export interface TriageItem {
   suggestedPlan: SuggestedAction[];
   audit: AuditResult;
   operatorEdited?: boolean;
+  isSimulated?: boolean;
 }
 
 export interface TriageApiResponse {
   items: TriageItem[];
   aiOffline: boolean;
   offlineReason?: string;
+}
+
+export interface LabelledExample {
+  id: string;
+  message: string;
+  expected: {
+    location: string | null;
+    peopleCount: number | null;
+    injuries: boolean;
+    resources: string[];
+    urgency: UrgencyLevel;
+  };
+}
+
+export interface EvalFailedExample {
+  id: string;
+  message: string;
+  expectedUrgency: UrgencyLevel;
+  predictedUrgency: UrgencyLevel;
+  mismatches: string[];
+}
+
+export interface EvalModeReport {
+  mode: "gemini" | "fallback";
+  date: string;
+  model: string;
+  promptVersion: string;
+  sampleSize: number;
+  fieldAccuracy: {
+    location: number;
+    peopleCount: number;
+    injuries: number;
+    resources: number;
+  };
+  urgencyAccuracy: number;
+  criticalMissed: number;
+  hallucinationRateBeforeCheck: number;
+  hallucinationRateAfterCheck: number;
+  failedExamples: EvalFailedExample[];
+}
+
+export interface EvalRunReport {
+  fallback: EvalModeReport;
+  gemini: EvalModeReport | null;
+  geminiSkippedReason?: string;
 }

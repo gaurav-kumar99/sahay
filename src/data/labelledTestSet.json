@@ -1,0 +1,162 @@
+[
+  {
+    "id": "eval-01",
+    "message": "5 people trapped on roof near Gandhi Nagar bridge, water rising, need boat",
+    "expected": { "location": "Gandhi Nagar bridge", "peopleCount": 5, "injuries": false, "resources": ["boat"], "urgency": "Critical" }
+  },
+  {
+    "id": "eval-02",
+    "message": "Subhash Park ke paas 3 log ghayal hain, khoon beh raha hai, ambulance bhejo",
+    "expected": { "location": "Subhash Park", "peopleCount": 3, "injuries": true, "resources": ["ambulance"], "urgency": "Critical" }
+  },
+  {
+    "id": "eval-03",
+    "message": "কালীঘাট মন্দিরের কাছে ৪ জন লোক আটকে আছে, নৌকা দরকার",
+    "expected": { "location": "কালীঘাট মন্দির", "peopleCount": 4, "injuries": false, "resources": ["boat"], "urgency": "Critical" }
+  },
+  {
+    "id": "eval-04",
+    "message": "Need tarpaulin and drinking water at Sector 3 relief camp, no injuries",
+    "expected": { "location": "Sector 3", "peopleCount": null, "injuries": false, "resources": ["shelter", "water"], "urgency": "Medium" }
+  },
+  {
+    "id": "eval-05",
+    "message": "2 people unconscious under collapsed wall near Lalbagh station, send rescue team",
+    "expected": { "location": "Lalbagh station", "peopleCount": 2, "injuries": true, "resources": ["rescue team"], "urgency": "Critical" }
+  },
+  {
+    "id": "eval-06",
+    "message": "মালদা বাস স্ট্যান্ডের কাছে বন্যার জল, ১০ জন লোক আটকে আছে, খাবার ও জল দরকার",
+    "expected": { "location": "মালদা বাস স্ট্যান্ড", "peopleCount": 10, "injuries": false, "resources": ["food", "water"], "urgency": "Critical" }
+  },
+  {
+    "id": "eval-07",
+    "message": "Ward 8 me 6 log chhat pe phanse hain, 1 ko chot lagi hai, boat bhejo",
+    "expected": { "location": "Ward 8", "peopleCount": 6, "injuries": true, "resources": ["boat"], "urgency": "Critical" }
+  },
+  {
+    "id": "eval-08",
+    "message": "Alipur hospital ke paas bijli chali gayi hai, generator chahiye",
+    "expected": { "location": "Alipur hospital", "peopleCount": null, "injuries": false, "resources": [], "urgency": "Medium" }
+  },
+  {
+    "id": "eval-09",
+    "message": "1 person drowning in canal near Rupnagar ghat, urgent help",
+    "expected": { "location": "Rupnagar ghat", "peopleCount": 1, "injuries": false, "resources": [], "urgency": "Critical" }
+  },
+  {
+    "id": "eval-10",
+    "message": "रतनपुर गांव में बाढ़ का पानी घुस गया है, 8 लोग फंसे हैं, नाव भेजो",
+    "expected": { "location": "रतनपुर गांव", "peopleCount": 8, "injuries": false, "resources": ["boat"], "urgency": "Critical" }
+  },
+  {
+    "id": "eval-11",
+    "message": "Koi chot nahi lagi, Ward 6 school me 15 log surakshit hain, bas khana chahiye",
+    "expected": { "location": "Ward 6", "peopleCount": 15, "injuries": false, "resources": ["food"], "urgency": "High" }
+  },
+  {
+    "id": "eval-12",
+    "message": "Fire in shop near MG Road market, 2 people with burns, ambulance needed",
+    "expected": { "location": "MG Road", "peopleCount": 2, "injuries": true, "resources": ["ambulance"], "urgency": "Critical" }
+  },
+  {
+    "id": "eval-13",
+    "message": "7 people stranded at Tollygunge metro gate, water waist deep, send rescue",
+    "expected": { "location": "Tollygunge", "peopleCount": 7, "injuries": false, "resources": ["rescue team"], "urgency": "High" }
+  },
+  {
+    "id": "eval-14",
+    "message": "বারাসাত স্টেশনের কাছে ১ জন আহত, রক্ত পড়ছে, অ্যাম্বুলেন্স পাঠান",
+    "expected": { "location": "বারাসাত স্টেশন", "peopleCount": 1, "injuries": true, "resources": ["ambulance"], "urgency": "Critical" }
+  },
+  {
+    "id": "eval-15",
+    "message": "Need medicine and first aid kit at Camp 2, 4 people with fever",
+    "expected": { "location": "Camp 2", "peopleCount": 4, "injuries": false, "resources": ["medical"], "urgency": "Medium" }
+  },
+  {
+    "id": "eval-16",
+    "message": "2 elderly people stuck on 2nd floor near Park Circus, no drinking water",
+    "expected": { "location": "Park Circus", "peopleCount": 2, "injuries": false, "resources": ["water"], "urgency": "Critical" }
+  },
+  {
+    "id": "eval-17",
+    "message": "Mohanpur bridge ke paas road block hai, ped gira hai",
+    "expected": { "location": "Mohanpur bridge", "peopleCount": null, "injuries": false, "resources": [], "urgency": "Medium" }
+  },
+  {
+    "id": "eval-18",
+    "message": "3 children injured in roof collapse near Behala chowk, bleeding",
+    "expected": { "location": "Behala", "peopleCount": 3, "injuries": true, "resources": [], "urgency": "Critical" }
+  },
+  {
+    "id": "eval-19",
+    "message": "Siliguri ward 5 me paani ghar me ghus gaya, 5 log chhat pe hain",
+    "expected": { "location": "Siliguri ward 5", "peopleCount": 5, "injuries": false, "resources": [], "urgency": "High" }
+  },
+  {
+    "id": "eval-20",
+    "message": "No injuries, everyone fine at Jadavpur hall, need blankets",
+    "expected": { "location": "Jadavpur", "peopleCount": null, "injuries": false, "resources": ["shelter"], "urgency": "Medium" }
+  },
+  {
+    "id": "eval-21",
+    "message": "1 person not breathing after electric shock near Salt Lake sector 2, send ambulance",
+    "expected": { "location": "Salt Lake", "peopleCount": 1, "injuries": true, "resources": ["ambulance"], "urgency": "Critical" }
+  },
+  {
+    "id": "eval-22",
+    "message": "দুর্গাপুর কলোনিতে আগুন লেগেছে, ২ জন ঘরের ভেতর আটকে আছে",
+    "expected": { "location": "দুর্গাপুর কলোনি", "peopleCount": 2, "injuries": false, "resources": [], "urgency": "Critical" }
+  },
+  {
+    "id": "eval-23",
+    "message": "9 people stranded near Asansol railway bridge, need boat and food",
+    "expected": { "location": "Asansol", "peopleCount": 9, "injuries": false, "resources": ["boat", "food"], "urgency": "High" }
+  },
+  {
+    "id": "eval-24",
+    "message": "शांति नगर स्कूल के पास 4 बच्चे घायल हैं, डॉक्टर और दवाई भेजो",
+    "expected": { "location": "शांति नगर स्कूल", "peopleCount": 4, "injuries": true, "resources": ["medical"], "urgency": "High" }
+  },
+  {
+    "id": "eval-25",
+    "message": "Tree fell on parked car near Esplanade, no one inside, road blocked",
+    "expected": { "location": "Esplanade", "peopleCount": null, "injuries": false, "resources": [], "urgency": "Medium" }
+  },
+  {
+    "id": "eval-26",
+    "message": "6 people trapped in basement near Bidhannagar station, water rising",
+    "expected": { "location": "Bidhannagar station", "peopleCount": 6, "injuries": false, "resources": [], "urgency": "Critical" }
+  },
+  {
+    "id": "eval-27",
+    "message": "Kharagpur camp me 12 log ko khana aur pani chahiye, sab theek hain",
+    "expected": { "location": "Kharagpur", "peopleCount": 12, "injuries": false, "resources": ["food", "water"], "urgency": "High" }
+  },
+  {
+    "id": "eval-28",
+    "message": "Pregnant woman in labor near Chandannagar ghat, flooded road, need boat and ambulance",
+    "expected": { "location": "Chandannagar ghat", "peopleCount": null, "injuries": false, "resources": ["boat", "ambulance"], "urgency": "High" }
+  },
+  {
+    "id": "eval-29",
+    "message": "হলদিয়া বন্দর এলাকায় ৪ জন আহত, অ্যাম্বুলেন্স ও ওষুধ দরকার",
+    "expected": { "location": "হলদিয়া বন্দর", "peopleCount": 4, "injuries": true, "resources": ["ambulance", "medical"], "urgency": "High" }
+  },
+  {
+    "id": "eval-30",
+    "message": "2 people unconscious due to gas leak near Dankuni factory, send rescue team",
+    "expected": { "location": "Dankuni", "peopleCount": 2, "injuries": true, "resources": ["rescue team"], "urgency": "Critical" }
+  },
+  {
+    "id": "eval-31",
+    "message": "Water tank empty at Ward 10 shelter, need drinking water",
+    "expected": { "location": "Ward 10", "peopleCount": null, "injuries": false, "resources": ["water"], "urgency": "Medium" }
+  },
+  {
+    "id": "eval-32",
+    "message": "4 people trapped under fallen roof near Barrackpore station, 1 bleeding",
+    "expected": { "location": "Barrackpore station", "peopleCount": 4, "injuries": true, "resources": [], "urgency": "Critical" }
+  }
+]

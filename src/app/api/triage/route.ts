@@ -45,7 +45,9 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const result = await triageMessages(parsed.data.messages);
+  const result = await triageMessages(parsed.data.messages, {
+    forceFallback: parsed.data.forceFallback,
+  });
   return NextResponse.json(result, {
     status: 200,
     headers: {
