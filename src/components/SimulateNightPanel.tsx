@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import simulateMessages from "@/data/simulateNight.json";
+import { Translations } from "@/i18n";
 import { TriageApiResponse, TriageItem } from "@/lib/types";
 
 interface SimulateNightPanelProps {
@@ -11,6 +12,7 @@ interface SimulateNightPanelProps {
     offlineReason?: string
   ) => void;
   onResetSimulated: () => void;
+  t: Translations;
 }
 
 const BATCH_SIZE = 4;
@@ -19,6 +21,7 @@ const BASE_INTERVAL_MS = 12_000; // 10 batches * 12s = 120s (~2 minutes at 1x)
 export function SimulateNightPanel({
   onBatchTriaged,
   onResetSimulated,
+  t,
 }: SimulateNightPanelProps) {
   const [isRunning, setIsRunning] = useState(false);
   const [cursor, setCursor] = useState(0);
@@ -134,20 +137,18 @@ export function SimulateNightPanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
-            Simulate Night Replay
+          <h2 className="text-sm sm:text-base font-semibold text-white flex flex-wrap items-center gap-2">
+            {t.simulate.title}
             <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-purple-950 text-purple-200 border border-purple-800">
-              Simulated Data
+              {t.simulate.badge}
             </span>
           </h2>
-          <p className="text-xs text-slate-400">
-            Replays 40 synthetic multilingual messages in batches of 4 over ~2 min (1x) through the live pipeline.
-          </p>
+          <p className="text-xs text-slate-400">{t.simulate.subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <label className="text-xs text-slate-300 flex items-center gap-1.5">
-            Speed:
+            {t.simulate.speed}
             <select
               aria-label="Replay speed"
               value={speed}
@@ -167,7 +168,7 @@ export function SimulateNightPanel({
               disabled={cursor >= total}
               className="px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 disabled:opacity-50 text-white text-xs font-semibold transition cursor-pointer"
             >
-              {cursor > 0 && cursor < total ? "Resume" : "Start"}
+              {cursor > 0 && cursor < total ? t.simulate.resume : t.simulate.start}
             </button>
           ) : (
             <button
@@ -175,7 +176,7 @@ export function SimulateNightPanel({
               onClick={() => setIsRunning(false)}
               className="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 text-white text-xs font-semibold transition cursor-pointer"
             >
-              Pause
+              {t.simulate.pause}
             </button>
           )}
 
@@ -184,7 +185,7 @@ export function SimulateNightPanel({
             onClick={handleReset}
             className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer"
           >
-            Reset
+            {t.simulate.reset}
           </button>
         </div>
       </div>

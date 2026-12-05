@@ -1,0 +1,105 @@
+import { Translations } from "./types";
+
+export const en: Translations = {
+  appTitle: "Sahay Control Room",
+  appSubtitle:
+    "Hindi, Bengali & English disaster message triage — human-verified action queue",
+  disclaimer: "Decision-support prototype, not a real emergency service.",
+  aiOfflineTitle: "AI offline:",
+  aiOfflineBody:
+    "Using deterministic keyword-based fallback extraction. Verify all cards carefully.",
+  languageLabel: "UI Language",
+  stats: {
+    critical: "Critical",
+    high: "High",
+    medium: "Medium",
+    low: "Low",
+    needsVerification: "Needs Verification",
+    confirmed: "Confirmed",
+    rejected: "Rejected",
+    duplicateClusters: "Duplicate Clusters",
+  },
+  input: {
+    singleTab: "Single Message",
+    bulkTab: "Bulk (1 per line)",
+    loadSampleSingle: "Load sample message",
+    loadSampleBulk: "Load sample batch",
+    placeholderSingle:
+      "Paste Hindi, Bengali (or romanized), or English distress message... Phone/ID numbers are masked automatically.",
+    placeholderBulk: "Paste multiple messages, one per line (max 50)...",
+    piiNote: "Phone & ID numbers are masked before AI processing and UI display.",
+    submit: "Triage & Rank",
+    submitting: "Triaging...",
+    emptyError: "Please enter at least one message.",
+    maxBulkError: "Maximum 50 messages per bulk submission.",
+  },
+  voice: {
+    title: "Voice Input",
+    start: "Start Mic",
+    stop: "Stop Mic",
+    listening: "Listening...",
+    unsupported: "Voice input is not supported in this browser.",
+    privacyNote:
+      "Note: Browser speech recognition may send audio to an online speech service. Transcripts are placed in the box for your review and never auto-submitted.",
+  },
+  queue: {
+    title: "Action Queue",
+    empty: "No messages in this view yet. Submit a message above to start triaging.",
+    filters: {
+      all: "all",
+      needsVerification: "needs verification",
+      pending: "pending",
+      confirmed: "confirmed",
+      edited: "edited",
+      rejected: "rejected",
+    },
+    confirm: "Confirm",
+    edit: "Edit",
+    reject: "Reject",
+    unmerge: "Unmerge",
+    save: "Save Changes",
+    cancel: "Cancel",
+    pinOnMap: "Pin on Map",
+    pinnedLabel: "Pinned",
+    reasonLabel: "Reason:",
+    locationLabel: "Location",
+    peopleLabel: "People",
+    injuriesLabel: "Injuries",
+    resourcesLabel: "Resources",
+    suggestedTitle: "Suggested Teams & Resources",
+    suggestionOnly: "Suggestion only · No dispatch",
+    needsHumanVerification: "Needs human verification",
+    simulatedBadge: "Simulated",
+    reportsMerged: "reports, 1 incident",
+  },
+  simulate: {
+    title: "Simulate Night Replay",
+    badge: "Simulated Data",
+    subtitle:
+      "Replays 40 synthetic multilingual messages in batches of 4 over ~2 min (1x) through the live pipeline.",
+    speed: "Speed:",
+    start: "Start",
+    resume: "Resume",
+    pause: "Pause",
+    reset: "Reset",
+  },
+  map: {
+    title: "Verified Incident Map",
+    subtitle:
+      "Plots only operator-verified locations. Click 'Pin on Map' on a confirmed/edited card, then click the map to place a pin.",
+    selectingPrompt: "Click anywhere on the map to place verified pin for:",
+    cancelPin: "Cancel Pinning",
+    pinnedCount: "Verified pins:",
+    noPins: "No verified pins placed yet.",
+  },
+  trust: {
+    title: "Trust Panel (Labelled Test Set · n=32)",
+    subtitle:
+      "Live accuracy, Critical missed count, and hallucination rate (before & after evidence check).",
+    runFallback: "Run Fallback Eval",
+    runBoth: "Run Gemini + Fallback Eval",
+    running: "Evaluating...",
+    noResults:
+      "No evaluation run saved yet. Click a button above to compute live metrics.",
+  },
+};

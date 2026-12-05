@@ -1,12 +1,14 @@
 "use client";
 
+import { Translations } from "@/i18n";
 import { TriageItem } from "@/lib/types";
 
 interface DashboardStatsProps {
   items: TriageItem[];
+  t: Translations;
 }
 
-export function DashboardStats({ items }: DashboardStatsProps) {
+export function DashboardStats({ items, t }: DashboardStatsProps) {
   const active = items.filter((i) => i.status !== "rejected");
   const critical = active.filter((i) => i.priority === "Critical").length;
   const high = active.filter((i) => i.priority === "High").length;
@@ -21,14 +23,14 @@ export function DashboardStats({ items }: DashboardStatsProps) {
   const duplicateClusters = items.filter((i) => i.reports.length > 1).length;
 
   const cards = [
-    { label: "Critical", value: critical, color: "text-red-400" },
-    { label: "High", value: high, color: "text-orange-400" },
-    { label: "Medium", value: medium, color: "text-amber-300" },
-    { label: "Low", value: low, color: "text-slate-300" },
-    { label: "Needs Verification", value: needsVerification, color: "text-amber-400" },
-    { label: "Confirmed", value: confirmed, color: "text-emerald-400" },
-    { label: "Rejected", value: rejected, color: "text-rose-400" },
-    { label: "Duplicate Clusters", value: duplicateClusters, color: "text-indigo-300" },
+    { label: t.stats.critical, value: critical, color: "text-red-400" },
+    { label: t.stats.high, value: high, color: "text-orange-400" },
+    { label: t.stats.medium, value: medium, color: "text-amber-300" },
+    { label: t.stats.low, value: low, color: "text-slate-300" },
+    { label: t.stats.needsVerification, value: needsVerification, color: "text-amber-400" },
+    { label: t.stats.confirmed, value: confirmed, color: "text-emerald-400" },
+    { label: t.stats.rejected, value: rejected, color: "text-rose-400" },
+    { label: t.stats.duplicateClusters, value: duplicateClusters, color: "text-indigo-300" },
   ];
 
   return (
@@ -39,7 +41,7 @@ export function DashboardStats({ items }: DashboardStatsProps) {
       {cards.map((c) => (
         <div
           key={c.label}
-          className="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-center"
+          className="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-center"
         >
           <div className={`text-lg font-bold ${c.color}`}>{c.value}</div>
           <div className="text-[11px] text-slate-400 leading-tight">{c.label}</div>

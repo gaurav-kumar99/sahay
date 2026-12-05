@@ -100,6 +100,7 @@ export interface TriageItem {
   audit: AuditResult;
   operatorEdited?: boolean;
   isSimulated?: boolean;
+  verifiedPin?: { lat: number; lng: number };
 }
 
 export interface TriageApiResponse {

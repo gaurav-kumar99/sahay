@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Translations } from "@/i18n";
 import { TriageItem, UrgencyLevel, VerificationStatus } from "@/lib/types";
 
 interface TriageQueueProps {
@@ -8,6 +9,7 @@ interface TriageQueueProps {
   onConfirm: (id: string) => void;
   onReject: (id: string) => void;
   onUnmerge: (id: string) => void;
+  onRequestPin: (id: string) => void;
   onEdit: (
     id: string,
     updates: {
@@ -18,6 +20,7 @@ interface TriageQueueProps {
       resources: string[];
     }
   ) => void;
+  t: Translations;
 }
 
 const PRIORITY_STYLES: Record<UrgencyLevel, string> = {
@@ -41,7 +44,9 @@ export function TriageQueue({
   onConfirm,
   onReject,
   onUnmerge,
+  onRequestPin,
   onEdit,
+  t,
 }: TriageQueueProps) {
   const [filter, setFilter] = useState<QueueFilter>("all");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -87,18 +92,18 @@ export function TriageQueue({
     <section aria-label="Ranked action queue" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold text-slate-100">
-          Action Queue ({filtered.length})
+          {t.queue.title} ({filtered.length})
         </h2>
 
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter queue by status">
           {(
             [
-              { key: "all", label: "all" },
-              { key: "needs-verification", label: "needs verification" },
-              { key: "pending", label: "pending" },
-              { key: "confirmed", label: "confirmed" },
-              { key: "edited", label: "edited" },
-              { key: "rejected", label: "rejected" },
+              { key: "all", label: t.queue.filters.all },
+              { key: "needs-verification", label: t.queue.filters.needsVerification },
+              { key: "pending", label: t.queue.filters.pending },
+              { key: "confirmed", label: t.queue.filters.confirmed },
+              { key: "edited", label: t.queue.filters.edited },
+              { key: "rejected", label: t.queue.filters.rejected },
             ] as const
           ).map((tab) => (
             <button
@@ -119,7 +124,7 @@ export function TriageQueue({
 
       {filtered.length === 0 ? (
         <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-8 text-center text-sm text-slate-400">
-          No messages in this view yet. Submit a message above to start triaging.
+          {t.queue.empty}
         </div>
       ) : (
         <ul className="space-y-3">
@@ -406,12 +411,12 @@ export function TriageQueue({
                 {/* Planner: Suggestion only (never dispatches) */}
                 {item.suggestedPlan.length > 0 && (
                   <div className="bg-slate-950/80 border border-slate-800 rounded-lg p-3 space-y-1.5 text-xs">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold text-sky-300">
-                        Suggested Teams &amp; Resources
+                        {t.queue.suggestedTitle}
                       </span>
                       <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 text-[11px]">
-                        Suggestion only · No dispatch
+                        {t.queue.suggestionOnly}
                       </span>
                     </div>
                     <ol className="space-y-1">
@@ -436,34 +441,38 @@ export function TriageQueue({
                         onClick={() => onConfirm(item.id)}
                         className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold transition cursor-pointer"
                       >
-                        Confirm
+                        {t.queue.confirm}
                       </button>
                       <button
                         type="button"
                         onClick={() => startEdit(item)}
                         className="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-semibold transition cursor-pointer"
                       >
-                        Edit
+                        {t.queue.edit}
                       </button>
                       <button
                         type="button"
                         onClick={() => onReject(item.id)}
                         className="px-3 py-1.5 rounded-lg bg-rose-800 hover:bg-rose-700 text-white text-xs font-semibold transition cursor-pointer"
                       >
-                        Reject
+                        {t.queue.reject}
                       </button>
-                      {item.isSimulated && (
-                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-purple-950 text-purple-200 border border-purple-700">
-                        Simulated
-                      </span>
-                    )}
-                    {isMerged && (
+                      {(item.status === "confirmed" || item.status === "edited") && (
+                        <button
+                          type="button"
+                          onClick={() => onRequestPin(item.id)}
+                          className="px-3 py-1.5 rounded-lg bg-teal-800 hover:bg-teal-700 text-white text-xs font-semibold transition cursor-pointer"
+                        >
+                          {item.verifiedPin ? `${t.queue.pinnedLabel} ✓` : t.queue.pinOnMap}
+                        </button>
+                      )}
+                      {isMerged && (
                         <button
                           type="button"
                           onClick={() => onUnmerge(item.id)}
                           className="px-3 py-1.5 rounded-lg bg-indigo-800 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer"
                         >
-                          Unmerge
+                          {t.queue.unmerge}
                         </button>
                       )}
                     </>
@@ -474,14 +483,14 @@ export function TriageQueue({
                         onClick={() => saveEdit(item.id)}
                         className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition cursor-pointer"
                       >
-                        Save Changes
+                        {t.queue.save}
                       </button>
                       <button
                         type="button"
                         onClick={() => setEditingId(null)}
                         className="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition cursor-pointer"
                       >
-                        Cancel
+                        {t.queue.cancel}
                       </button>
                     </>
                   )}

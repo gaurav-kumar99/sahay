@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Translations } from "@/i18n";
 import { EvalModeReport, EvalRunReport } from "@/lib/types";
 
 function pct(v: number): string {
@@ -102,7 +103,7 @@ function ModeMetricsCard({ report }: { report: EvalModeReport }) {
   );
 }
 
-export function TrustPanel() {
+export function TrustPanel({ t }: { t: Translations }) {
   const [report, setReport] = useState<EvalRunReport | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -146,11 +147,9 @@ export function TrustPanel() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-sm sm:text-base font-semibold text-white">
-            Trust Panel (Labelled Test Set · n=32)
+            {t.trust.title}
           </h2>
-          <p className="text-xs text-slate-400">
-            Live accuracy, Critical missed count, and hallucination rate (before &amp; after evidence check).
-          </p>
+          <p className="text-xs text-slate-400">{t.trust.subtitle}</p>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -160,7 +159,7 @@ export function TrustPanel() {
             onClick={() => runEval(false)}
             className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-100 text-xs font-semibold transition cursor-pointer"
           >
-            {isRunning ? "Evaluating..." : "Run Fallback Eval"}
+            {isRunning ? t.trust.running : t.trust.runFallback}
           </button>
           <button
             type="button"
@@ -168,7 +167,7 @@ export function TrustPanel() {
             onClick={() => runEval(true)}
             className="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 disabled:opacity-50 text-white text-xs font-semibold transition cursor-pointer"
           >
-            {isRunning ? "Evaluating..." : "Run Gemini + Fallback Eval"}
+            {isRunning ? t.trust.running : t.trust.runBoth}
           </button>
         </div>
       </div>
@@ -180,9 +179,7 @@ export function TrustPanel() {
       )}
 
       {!report ? (
-        <p className="text-xs text-slate-400">
-          No evaluation run saved yet. Click a button above to compute live metrics.
-        </p>
+        <p className="text-xs text-slate-400">{t.trust.noResults}</p>
       ) : (
         <div className="space-y-3">
           {report.gemini ? (
